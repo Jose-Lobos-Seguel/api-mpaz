@@ -66,6 +66,6 @@ public class Ticket{
     @JoinColumn(name = "imagen_id", nullable = false)
     private Imagen imagen;
 
-
-    //PONER AQUI RELACION A USUARIO QUE CREA EL TICKET CUANDO LA RELACION ESTE LISTA
+    //Esto se comunica con UsuarioClient para recibir el id del usuario y asi "asignar" que usuario hizo que ticket
+    private Integer usuario_id;
 }

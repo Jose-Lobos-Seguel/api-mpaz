@@ -39,7 +39,7 @@ public class Usuario {
     @Column(nullable = false, length = 20)
     @Size(min = 4, message = "El campo debe contener al menos 4 caracteres")
     @NotBlank(message = "El campo no puede estar vacio")
-    private String usuario_contraseña;
+    private String usuario_password;
 
     @ManyToOne
     @JoinColumn(name = "rol_id", nullable = false)

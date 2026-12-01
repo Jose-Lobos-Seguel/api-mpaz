@@ -1,7 +1,5 @@
 package com.mpaz.users.DTO;
 
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -16,4 +14,8 @@ public class UsuarioDTO {
     private String usuario_nombre;
 
     private String usuario_correo;
+
+    private String usuario_password;
+
+    private Integer rol_Id;
 }

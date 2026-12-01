@@ -22,4 +22,6 @@ public class TicketDTO {
     private String ticket_ubicacion;
 
     private Integer imagen_id;
+
+    private Integer usuario_id;
 }
