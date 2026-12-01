@@ -23,6 +23,11 @@ public class TicketController {
         return ResponseEntity.ok(ticketService.listar());
     }
 
+    @GetMapping("/usuario/{usuarioId}")
+    public ResponseEntity<List<TicketDTO>> listarPorUsuario(@PathVariable Integer usuarioId) {
+        return ResponseEntity.ok(ticketService.listarPorUsuario(usuarioId));
+    }
+
     @GetMapping("/{id}")
     public ResponseEntity<TicketDTO> obtenerPorId(@PathVariable Integer id) {
         return ResponseEntity.ok(ticketService.obtenerPorId(id));
