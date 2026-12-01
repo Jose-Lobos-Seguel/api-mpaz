@@ -49,7 +49,7 @@ public class Ticket{
 
     @Column(nullable = false)
     @NotNull(message = "Este campo no puede estar vacio")
-    @Min(value = 1, message = "Este campo no puede tener un valor menor a 1")
+    @Min(value = 0, message = "Este campo no puede tener un valor menor a 0")
     @Max(value = 3, message = "Este campo no puede tener un valor mayor a 3")
     //Este campo se mide en numeros del 1 al 3
     //Este campo solo se puede modificar por ciertos roles
