@@ -1,8 +1,11 @@
 package com.mpaz.tickets.Service;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.client.RestClientResponseException;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.mpaz.tickets.Client.UsuarioClient;
 import com.mpaz.tickets.DTO.TicketDTO;
@@ -18,6 +21,8 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 public class TicketService {
+
+    public static final Integer ROL_ADMINISTRADOR = 2;
 
     private final TicketRepository ticketRepository;
     private final ImagenRepository imagenRepository;
@@ -98,14 +103,14 @@ public class TicketService {
     @Transactional(readOnly = true)
     public TicketDTO obtenerPorId(Integer id) {
         Ticket ticket = ticketRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Ticket no encontrado con id: " + id));
+                .orElseThrow(() -> ticketNoEncontrado(id));
         return toDTO(ticket);
     }
 
     @Transactional
     public TicketDTO actualizar(Integer id, TicketDTO dto) {
         Ticket ticketExistente = ticketRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Ticket no encontrado con id: " + id));
+                .orElseThrow(() -> ticketNoEncontrado(id));
 
         ticketExistente.setTicket_titulo(dto.getTicket_titulo());
         ticketExistente.setTicket_descripcion(dto.getTicket_descripcion());
@@ -135,10 +140,32 @@ public class TicketService {
     }
 
     @Transactional
-    public void eliminar(Integer id) {
-        if (!ticketRepository.existsById(id)) {
-            throw new RuntimeException("Ticket no encontrado con id: " + id);
+    public void eliminar(Integer id, Integer usuarioSolicitanteId) {
+        verificarAdministrador(usuarioSolicitanteId);
+
+        Ticket ticket = ticketRepository.findById(id)
+                .orElseThrow(() -> ticketNoEncontrado(id));
+        Imagen imagen = ticket.getImagen();
+
+        ticketRepository.delete(ticket);
+        if (imagen != null) {
+            imagenRepository.delete(imagen);
         }
-        ticketRepository.deleteById(id);
+    }
+
+    private void verificarAdministrador(Integer usuarioId) {
+        UsuarioResumenDTO usuario;
+        try {
+            usuario = usuarioClient.obtenerUsuarioPorId(usuarioId);
+        } catch (RestClientResponseException e) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Usuario no autorizado");
+        }
+        if (usuario == null || !ROL_ADMINISTRADOR.equals(usuario.getRol_Id())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Solo un administrador puede eliminar tickets");
+        }
+    }
+
+    private ResponseStatusException ticketNoEncontrado(Integer id) {
+        return new ResponseStatusException(HttpStatus.NOT_FOUND, "Ticket no encontrado con id: " + id);
     }
 }

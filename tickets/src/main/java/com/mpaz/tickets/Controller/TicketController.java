@@ -45,8 +45,10 @@ public class TicketController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> eliminar(@PathVariable Integer id) {
-        ticketService.eliminar(id);
+    public ResponseEntity<Void> eliminar(
+            @PathVariable Integer id,
+            @RequestHeader("X-Usuario-Id") Integer usuarioId) {
+        ticketService.eliminar(id, usuarioId);
         return ResponseEntity.noContent().build();
     }
 }
